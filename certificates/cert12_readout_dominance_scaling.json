@@ -1,0 +1,64 @@
+{
+  "configs": [
+    {
+      "D": 256,
+      "L": 2,
+      "d_h": 16,
+      "k": 16,
+      "n_q": 4,
+      "readout_params": 4096,
+      "readout_share": "4096/5857",
+      "total_params": 5857
+    },
+    {
+      "D": 1024,
+      "L": 4,
+      "d_h": 32,
+      "k": 32,
+      "n_q": 4,
+      "readout_params": 32768,
+      "readout_share": "32768/39809",
+      "total_params": 39809
+    },
+    {
+      "D": 1024,
+      "L": 2,
+      "d_h": 32,
+      "k": 32,
+      "n_q": 8,
+      "readout_params": 32768,
+      "readout_share": "32768/39873",
+      "total_params": 39873
+    },
+    {
+      "D": 2048,
+      "L": 4,
+      "d_h": 64,
+      "k": 32,
+      "n_q": 8,
+      "readout_params": 131072,
+      "readout_share": "131072/145281",
+      "total_params": 145281
+    },
+    {
+      "D": 2048,
+      "L": 8,
+      "d_h": 128,
+      "k": 16,
+      "n_q": 8,
+      "readout_params": 262144,
+      "readout_share": "262144/276353",
+      "total_params": 276353
+    },
+    {
+      "D": 3072,
+      "L": 4,
+      "d_h": 96,
+      "k": 32,
+      "n_q": 12,
+      "readout_params": 294912,
+      "readout_share": "294912/316289",
+      "total_params": 316289
+    }
+  ]
+}

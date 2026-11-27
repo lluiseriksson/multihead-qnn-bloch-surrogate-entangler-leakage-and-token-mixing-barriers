@@ -1,0 +1,115 @@
+{
+  "cos_gamma": [
+    "7/25",
+    "-7/25",
+    "-119/169"
+  ],
+  "n_q": 4,
+  "observables": [
+    {
+      "pauli": "XIII",
+      "terms": {
+        "XIII": "7/25",
+        "YZII": "-24/25"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "YIII",
+      "terms": {
+        "XZII": "24/25",
+        "YIII": "7/25"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "ZIII",
+      "terms": {
+        "ZIII": "1"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "IXII",
+      "terms": {
+        "IXII": "-49/625",
+        "IYZI": "-168/625",
+        "ZXZI": "-576/625",
+        "ZYII": "168/625"
+      },
+      "weight_ge3_leakage": "331776/390625"
+    },
+    {
+      "pauli": "IYII",
+      "terms": {
+        "IXZI": "168/625",
+        "IYII": "-49/625",
+        "ZXII": "-168/625",
+        "ZYZI": "-576/625"
+      },
+      "weight_ge3_leakage": "331776/390625"
+    },
+    {
+      "pauli": "IZII",
+      "terms": {
+        "IZII": "1"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "IIXI",
+      "terms": {
+        "IIXI": "833/4225",
+        "IIYZ": "168/845",
+        "IZXZ": "-576/845",
+        "IZYI": "2856/4225"
+      },
+      "weight_ge3_leakage": "331776/714025"
+    },
+    {
+      "pauli": "IIYI",
+      "terms": {
+        "IIXZ": "-168/845",
+        "IIYI": "833/4225",
+        "IZXI": "-2856/4225",
+        "IZYZ": "-576/845"
+      },
+      "weight_ge3_leakage": "331776/714025"
+    },
+    {
+      "pauli": "IIZI",
+      "terms": {
+        "IIZI": "1"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "IIIX",
+      "terms": {
+        "IIIX": "-119/169",
+        "IIZY": "-120/169"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "IIIY",
+      "terms": {
+        "IIIY": "-119/169",
+        "IIZX": "120/169"
+      },
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "pauli": "IIIZ",
+      "terms": {
+        "IIIZ": "1"
+      },
+      "weight_ge3_leakage": "0"
+    }
+  ],
+  "sin_gamma": [
+    "24/25",
+    "24/25",
+    "120/169"
+  ]
+}

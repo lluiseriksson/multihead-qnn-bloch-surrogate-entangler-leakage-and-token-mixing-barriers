@@ -1,0 +1,48 @@
+{
+  "classes": {
+    "1q_XY_boundary": {
+      "count": 4,
+      "per_op_leakage": "0"
+    },
+    "1q_XY_interior": {
+      "count": 12,
+      "per_op_leakage": "1/4"
+    },
+    "1q_Z": {
+      "count": 8,
+      "per_op_leakage": "0"
+    },
+    "2q_XZ_YZ_boundary": {
+      "count": 2,
+      "per_op_leakage": "0"
+    },
+    "2q_XZ_YZ_interior": {
+      "count": 12,
+      "per_op_leakage": "1/4"
+    },
+    "2q_ZX_ZY_boundary": {
+      "count": 2,
+      "per_op_leakage": "0"
+    },
+    "2q_ZX_ZY_interior": {
+      "count": 12,
+      "per_op_leakage": "1/4"
+    },
+    "2q_ZZ": {
+      "count": 7,
+      "per_op_leakage": "0"
+    },
+    "2q_transverse_boundary": {
+      "count": 8,
+      "per_op_leakage": "1/2"
+    },
+    "2q_transverse_interior": {
+      "count": 20,
+      "per_op_leakage": "3/4"
+    }
+  },
+  "mean_leakage_fraction_all_87_ops": "28/87",
+  "n_q": 8,
+  "total_expected_leaked_hs_norm": "28",
+  "total_open_chain_nonid_ops": 87
+}

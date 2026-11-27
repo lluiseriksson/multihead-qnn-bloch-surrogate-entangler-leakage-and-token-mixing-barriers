@@ -1,0 +1,22 @@
+{
+  "certificate_count": 16,
+  "paper": 131,
+  "sha256": {
+    "cert01_exact_bloch_surrogate_equivalence.json": "896160eec1ce2636a933862cd17c17d50a368b70f4f7770471a869627c5ef08d",
+    "cert02_qwen3_parameter_budget_exact.json": "d2e3b1b0097d199c2335ce9d0d862bc4d1fdfd4c4716894e8a22d3fba55d58ba",
+    "cert03_odd_parity_mixer_collapse.json": "bf69cd493c33f2d26994460ab07a1f738656823cd99dd4cffc8568c77b4f8162",
+    "cert04_heisenberg_1qubit_rzz_exact.json": "2b3cb9f7482d63802da87a2e32e7ab25e9ccc6596768273ebc594344b19b2e66",
+    "cert05_heisenberg_2qubit_rzz_exact.json": "a9e150d3ddd52d71c23e42e203c26551492bad417729da11948cadf34872e617",
+    "cert06_maximal_entanglement_extinction.json": "ec4bb9d19150ec649ec00f0b0ba92e065feeaa32251c3bb8515e697f9008663b",
+    "cert07_pauli_operator_space_coverage.json": "d38af6ac4ebdfae8fc71ed0e06c7bf823018c242ca81254e78535139c7ba1f68",
+    "cert08_nq8_uniform_random_leakage_census.json": "03d799cfe290f38abafc5b68a35006eaadc8a469cf48ee1d1a2a007cbfc03fc5",
+    "cert09_multilayer_attenuation_curves.json": "3e8d20456d8bfb38d1ed37325b65eaa60ee149e9634b65e85e3690286d09d1e1",
+    "cert10_entangled_vs_product_purity_collapse.json": "93daef080b924b6d3ff5d0f240d3e35116c32b02ff008308996bc024e04a12e4",
+    "cert11_token_mixing_impossibility_barrier.json": "cd057dfd1e68678d665da1332050e3fac8936b24bc0cf508a5d5a180fe761bfd",
+    "cert12_readout_dominance_scaling.json": "e73abf15a361ea0748ccace9ec11b735f9bd6d4ce7aae6bd4f5a64dbcca9dc36",
+    "cert13_hadamard_mixer_orthogonality.json": "c22322dbbfd363b1a555627c54062d052497bc27655d9a1738ba6c1264e65e32",
+    "cert14_block_fusion_compression_table.json": "7282f882ae03565e1934dc630d78e497a5fd884caef872062f969f5d15c9c9e2",
+    "cert15_heron_hardware_packing.json": "697659cc68efecebd255972cc7a4208fe75bd4a535a9b803720fd30a3f1270f5",
+    "cert16_master_summary_multihead_qnn.json": "5e5d3f79b62f07c833126f0d21fb0cc1195bf7fc11063c59dc5722353bb94548"
+  }
+}

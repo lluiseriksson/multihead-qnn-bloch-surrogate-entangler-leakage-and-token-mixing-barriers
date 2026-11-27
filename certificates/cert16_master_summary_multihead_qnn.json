@@ -1,0 +1,11 @@
+{
+  "bloch_surrogate_exact_match_1q_2q": 39,
+  "heisenberg_1q_and_2q_exact_checks": 39,
+  "nq8_uniform_random_leaked_norm_of_87": "28/87",
+  "nq8_unmeasured_pauli_fraction": "21813/21845",
+  "odd_mixer_even_inner_product": "0",
+  "qwen3_readout_share": "131072/145281",
+  "qwen3_total_params": 145281,
+  "strong_entangler_1q_purity_loss": true,
+  "token_mixing_variance_floor_verified": true
+}

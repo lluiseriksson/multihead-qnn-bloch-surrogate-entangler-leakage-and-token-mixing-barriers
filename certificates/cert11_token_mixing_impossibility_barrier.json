@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "attn_weight_w": "1/4",
+      "identity_skip_mse": "1/8",
+      "irreducible_positionwise_mse": "1/16"
+    },
+    {
+      "attn_weight_w": "1/2",
+      "identity_skip_mse": "1/2",
+      "irreducible_positionwise_mse": "1/4"
+    },
+    {
+      "attn_weight_w": "3/4",
+      "identity_skip_mse": "9/8",
+      "irreducible_positionwise_mse": "9/16"
+    },
+    {
+      "attn_weight_w": "1",
+      "identity_skip_mse": "2",
+      "irreducible_positionwise_mse": "1"
+    }
+  ]
+}

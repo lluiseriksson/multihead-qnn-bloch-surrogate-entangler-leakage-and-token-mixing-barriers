@@ -1,0 +1,20 @@
+{
+  "D": 2048,
+  "L": 4,
+  "bloch_surrogate_real_dim": 24,
+  "d_h": 64,
+  "encoding_affine": 4096,
+  "input_mixer": 4096,
+  "k": 32,
+  "learned_readout": 131072,
+  "m": 64,
+  "n_q": 8,
+  "output_mixer": 4096,
+  "readout_fraction": "131072/145281",
+  "residual_scale": 1,
+  "rx_gates": 1024,
+  "rzz_entanglers": 896,
+  "state_compression_ratio": "64/3",
+  "statevector_real_dim": 512,
+  "total_trainable": 145281
+}

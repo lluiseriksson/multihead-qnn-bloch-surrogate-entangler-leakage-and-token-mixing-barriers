@@ -1,0 +1,39 @@
+{
+  "spans": [
+    {
+      "circuit_only_compression": "623120640/14209",
+      "full_block_compression": "207706880/48427",
+      "no_circuit_compression": "207706880/2731",
+      "removed_params": 623120640,
+      "span_N": 1
+    },
+    {
+      "circuit_only_compression": "1246241280/14209",
+      "full_block_compression": "415413760/48427",
+      "no_circuit_compression": "415413760/2731",
+      "removed_params": 1246241280,
+      "span_N": 2
+    },
+    {
+      "circuit_only_compression": "2492482560/14209",
+      "full_block_compression": "830827520/48427",
+      "no_circuit_compression": "830827520/2731",
+      "removed_params": 2492482560,
+      "span_N": 4
+    },
+    {
+      "circuit_only_compression": "4984965120/14209",
+      "full_block_compression": "1661655040/48427",
+      "no_circuit_compression": "1661655040/2731",
+      "removed_params": 4984965120,
+      "span_N": 8
+    },
+    {
+      "circuit_only_compression": "9969930240/14209",
+      "full_block_compression": "3323310080/48427",
+      "no_circuit_compression": "3323310080/2731",
+      "removed_params": 9969930240,
+      "span_N": 16
+    }
+  ]
+}

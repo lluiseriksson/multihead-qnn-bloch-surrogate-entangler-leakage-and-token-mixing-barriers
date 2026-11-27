@@ -1,0 +1,333 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{\textbf{Exact Bloch-Sphere Surrogates, Heisenberg \texorpdfstring{$R_{zz}$}{Rzz} Entangler Leakage,\\
+and Token-Mixing Barriers for Multi-Head Quantum Neural Networks\\
+inside Large Language Models}}
+
+\author{Lluis Eriksson\thanks{Independent Researcher. Research, constructive formal verification in Lean~4.36.0, exact $\QQ[i]$ statevector and Heisenberg certificate verification, adversarial testing, and manuscript typesetting were conducted with transparent assistance from Google Antigravity. Code is released under MIT; manuscript and figures under CC-BY-4.0. Repository: \nolinkurl{https://github.com/lluiseriksson/multihead-qnn-bloch-surrogate-entangler-leakage-and-token-mixing-barriers} (\texttt{v1.0.0}).}}
+
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Amoussou, Aizpurua, Singh, Or\'us, and Jacobsen~\cite{Amoussou2026} recently demonstrated that a single multi-head quantum neural network (QNN) with $145{,}281$ trainable parameters ($D = 2048$, $k = 32$ heads, $n_q = 8$ qubits, $L = 4$ layers) can replace up to eight contiguous transformer blocks inside Qwen3-30B-A3B and execute on a $156$-qubit IBM Heron processor.
+Their ablation study uncovered three striking empirical anomalies left open theoretically: (i) deleting the quantum heads leaves a mixer-only control $M_2 \tanh(M_1 x)$ whose residual gate collapses ($\alpha = 0.0042$--$0.0056$ on two of three seeds) and loses $3.5$ perplexity points on sensitive Layer~$1$; (ii) switching all $R_{zz}$ entanglers off or freezing circuit angles consistently \emph{beats} the trained entangled circuit on held-out perplexity; and (iii) replacing scattered sensitive blocks fails to compose and degrades long-range context tasks (LAMBADA).
+We resolve all three anomalies algebraically from first principles, backed by $20$ constructive Lean~4.36.0 theorems and $16$ zero-float $\QQ[i]$ certificates.
+First, when entanglers vanish ($\gamma = 0$), every $n_q$-qubit, $L$-layer dense-angle-encoded head collapses identically to $n_q$ decoupled $\mathrm{SO}(3)$ Bloch evolutions, yielding an exact $O(n_q L)$ classical surrogate reproducing all $1$- and $2$-qubit Pauli expectations with $2\cdot 2^{n_q}/(3 n_q) = 64/3\times$ state compression at $n_q = 8$ and zero $2^{n_q}$ statevector cost.
+Second, we prove the exact \emph{odd-parity collapse} of the mixer-only control ($g_{\mathrm{mix}}(-x) = -g_{\mathrm{mix}}(x) \implies \mathrm{MSE}(f, g_{\mathrm{mix}}) \ge \|f_{\mathrm{even}}\|_{L^2}^2$, strictly unable to fit biases or even nonlinearities) and derive the exact \emph{Heisenberg-picture $R_{zz}$ leakage laws} for every operator in the open-chain local readout pool: interior $1$-qubit $\{X,Y\}_q$ leak $\sin^2\gamma_{q-1}\sin^2\gamma_q$ into unmeasured weight-$3$ strings, interior mixed $\{X,Y\}Z$ leak $\sin^2\gamma_{q-1}\cos^2\gamma_q$, and interior transverse $2$-qubit $\{X,Y\}_q\{X,Y\}_{q+1}$ leak $1 - \cos^2\gamma_{q-1}\cos^2\gamma_{q+1}$ into unmeasured weight-$3$ and weight-$4$ strings ($75\%$ single-layer loss at $\gamma = \pi/4$, $100\%$ extinction at $\gamma = \pi/2$, and $28/87 = 32.2\%$ mean single-layer loss across all $87$ open-chain pool observables at $n_q = 8$, where $99.85\%$ of the Pauli space is unmeasured).
+Third, we prove the exact conditional-expectation Pythagorean token-mixing barrier $\inf_g \EE\|F_t(X) - g(x_t)\|_2^2 = \EE[\Var(F_t(X) \mid x_t)]$ for any position-wise replacement and prove that the classical block-diagonal readout $W^{(j)}$ accounts for at least $2/3$ of all trainable parameters whenever $d_h \ge 14$ ($131{,}072/145{,}281 = 90.22\%$ in Qwen3-30B).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Embedding variational quantum circuits inside production-scale large language models (LLMs) faces an acute dimensional bottleneck: amplitude encoding requires $O(D)$ circuit depth~\cite{Shende2006}, while naive angle encoding requires $O(D)$ qubits~\cite{LaRose2020}.
+Amoussou et al.~\cite{Amoussou2026} bridged this gap with the \emph{multi-head QNN}: partitioning $D = 2 n_q L k$ hidden activations across $k$ independent $n_q$-qubit heads coupled by constrained Sylvester--Hadamard linear mixers $M_i = \Lambda_{i,2} H \Lambda_{i,1}$ ($i = 1, 2$):
+\begin{equation}
+  y \;=\; x + \alpha\, g_\Theta(x),
+  \qquad
+  g_\Theta(x) \;=\; M_2\, f_{\mathrm{QNN}}\bigl(\tanh(M_1 x)\bigr).
+  \label{eq:mhqnn}
+\end{equation}
+Each head applies $L$ layers of dense angle encoding ($R_y, R_z$ on distinct features per layer), variational $R_x(\theta)$, and an open chain of $n_q - 1$ nearest-neighbor $R_{zz}(\gamma_j)$ entanglers, then measures $m$ local Pauli strings from the $13 n_q$-element pool of $1$-qubit $\{I,X,Y,Z\}$ and nearest-neighbor $2$-qubit $\{X,Y,Z\}^{\otimes 2}$ observables, followed by a trainable $d_h \times m$ linear readout $W^{(j)}$.
+
+Deployed inside Qwen3-30B-A3B ($D = 2048$, $n_q = 8$, $L = 4$, $k = 32$, $m = d_h = 64$, $145{,}281$ trainable parameters), the architecture revealed three sharp empirical puzzles~\cite[Sec.~IV]{Amoussou2026}:
+\begin{enumerate}
+  \item On sensitive Layer~$1$, removing the quantum heads (leaving only $y = x + \alpha M_2 \tanh(M_1 x)$) drove $\alpha$ down to $0.0042$--$0.0056$ on two of three seeds (and $0.0332$ on the third) and worsened WikiText-2 perplexity by $+3.5$ points ($9.309 \to 12.787$).
+  \item Conversely, setting all $R_{zz}$ entanglers to zero ($\gamma = 0$), or freezing the circuits at small initial or random angles while training the readout and mixers, \emph{outperformed} the full trained entangled module ($8.994$--$9.077$ vs.\ $9.230$ on WikiText-2; $14.369$--$14.449$ vs.\ $15.001$ on C4).
+  \item Replacing $N$ scattered sensitive blocks failed to compose ($8.946 \to 149.252$ at $N = 16$) and forfeited long-range context recovery on LAMBADA.
+\end{enumerate}
+In this paper we prove that all three empirical behaviors are exact algebraic consequences of the architecture's symmetry, Heisenberg-picture operator spreading, parameter allocation, and position-wise locality:
+
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:bloch} (Exact $O(n_q L)$ Classical Bloch Surrogate):} Zero-entangler heads factorize identically into $n_q$ independent $\mathrm{SO}(3)$ Bloch trajectories reproducing all $1$- and $2$-qubit pool observables with $64/3\times$ state compression at $n_q = 8$ and zero statevector simulation.
+  \item \textbf{Theorem~\ref{thm:leakage} (Odd-Parity Collapse \& Heisenberg $R_{zz}$ Leakage):} The no-circuit control $M_2 \tanh(M_1 x)$ is strictly odd and orthogonal to all even/bias target components, whereas nonzero $R_{zz}(\gamma)$ entanglers deterministically leak local Pauli signal into the $99.85\%$ unmeasured weight-$\ge 3$ operator complement with exact closed-form trigonometric rates.
+  \item \textbf{Theorem~\ref{thm:barriers} (Token-Mixing Barrier \& Readout Dominance):} Any position-wise replacement faces an exact conditional-variance floor $\EE[\Var(F_t(X)\mid x_t)]$, while the classical readout $W^{(j)}$ consumes $\ge 2/3$ of all parameters for $d_h \ge 14$ ($90.22\%$ in Qwen3-30B).
+\end{itemize}
+
+\section{Exact Classical Bloch-Sphere Surrogate for Product Heads}
+\label{sec:bloch}
+
+Each head of~\cite{Amoussou2026} acts on $d_h = 2 n_q L$ bounded inputs $u = (u_{q,\ell}^{(y)}, u_{q,\ell}^{(z)})_{q \in [n_q], \ell \in [L]}$ via layer-wise affine maps $\psi_{q,\ell} = a_{q,\ell}^{(y)} u_{q,\ell}^{(y)} + b_{q,\ell}^{(y)}$ and $\phi_{q,\ell} = a_{q,\ell}^{(z)} u_{q,\ell}^{(z)} + b_{q,\ell}^{(z)}$.
+In the entangler-off control ($\gamma_{j,\ell} = 0$ for all $j, \ell$), the head unitary factorizes as $U(u, \theta) = \bigotimes_{q=1}^{n_q} U_q(u_q, \theta_q)$, where
+\begin{equation}
+  U_q(u_q, \theta_q) \;=\; \prod_{\ell=L}^{1} R_x(\theta_{q,\ell})\, R_z(\phi_{q,\ell})\, R_y(\psi_{q,\ell}) \;\in\; \mathrm{SU}(2).
+  \label{eq:prod-unitary}
+\end{equation}
+
+\begin{theorem}[Exact $O(n_q L)$ Classical Bloch Surrogate and State Compression]
+\label{thm:bloch}
+Let $U(u, \theta) = \bigotimes_{q=1}^{n_q} U_q$ be any entangler-off multi-head QNN circuit of depth $L$ on $n_q$ qubits initialized in $|0\rangle^{\otimes n_q}$, and let $\mathcal{R}_x(\cdot), \mathcal{R}_y(\cdot), \mathcal{R}_z(\cdot) \in \mathrm{SO}(3)$ denote the adjoint Bloch-sphere rotations.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $\mathrm{SO}(3)$ trajectory equivalence:} Defining $\mathbf{r}_q^{(0)} = (0, 0, 1)^T \in S^2$ and iterating
+  \begin{equation}
+    \mathbf{r}_q^{(\ell)} \;=\; \mathcal{R}_x(\theta_{q,\ell})\,\mathcal{R}_z(\phi_{q,\ell})\,\mathcal{R}_y(\psi_{q,\ell})\,\mathbf{r}_q^{(\ell - 1)}
+    \qquad (\ell = 1, \dots, L),
+    \label{eq:bloch-rec}
+  \end{equation}
+  every single-qubit and two-qubit Pauli expectation satisfies the exact closed-form identities
+  \begin{equation}
+    \langle \sigma_q^{(\alpha)} \rangle \;=\; \bigl(\mathbf{r}_q^{(L)}\bigr)_\alpha,
+    \qquad
+    \langle \sigma_q^{(\alpha)} \otimes \sigma_{q'}^{(\beta)} \rangle \;=\; \bigl(\mathbf{r}_q^{(L)}\bigr)_\alpha \bigl(\mathbf{r}_{q'}^{(L)}\bigr)_\beta
+    \qquad (q \neq q',\; \alpha, \beta \in \{x, y, z\}).
+    \label{eq:bloch-obs}
+  \end{equation}
+  Every intermediate vector preserves $\|\mathbf{r}_q^{(\ell)}\|_2^2 = 1$ identically (Lean~\texttt{thm01}--\texttt{thm03}, Certificate~\texttt{cert01}).
+
+  \item[\textup{(b)}] \emph{Exact multilinear trigonometric degree and zero cross-qubit mixing:} Each coordinate $(\mathbf{r}_q^{(L)})_\alpha$ is a multilinear trigonometric polynomial of degree at most $1$ in each of the $2L$ features assigned to qubit $q$ and is identically independent of the remaining $2(n_q - 1)L$ features of the head.
+
+  \item[\textup{(c)}] \emph{Exact classical complexity and Qwen3-30B compression:} Evaluating all $13 n_q$ candidate pool observables via~\eqref{eq:bloch-rec}--\eqref{eq:bloch-obs} requires $O(n_q L)$ real arithmetic operations and $3 n_q$ real state coordinates instead of $2 \cdot 2^{n_q}$ real statevector amplitudes.
+  At Qwen3-30B's $n_q = 8$, this gives exact state compression $512 / 24 = 64/3 \approx 21.33\times$ (Lean~\texttt{thm04}, Certificate~\texttt{cert02}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\mathrm{SU}(2)$ acts on traceless Hermitian matrices $\mathbf{r} \cdot \boldsymbol{\sigma}$ by the double cover $\mathrm{SU}(2) \to \mathrm{SO}(3)$ ($R_\mu(\phi)(\mathbf{r}\cdot\boldsymbol{\sigma})R_\mu(\phi)^\dagger = (\mathcal{R}_\mu(\phi)\mathbf{r})\cdot\boldsymbol{\sigma}$), induction over $\ell = 1, \dots, L$ gives $\rho_q^{(L)} = U_q |0\rangle\langle 0| U_q^\dagger = \frac{1}{2}(I + \mathbf{r}_q^{(L)} \cdot \boldsymbol{\sigma})$ with $\|\mathbf{r}_q^{(L)}\|_2 = 1$ (Lean~\texttt{thm02}--\texttt{thm03}).
+Because $\rho^{(L)} = \bigotimes_{q=1}^{n_q} \rho_q^{(L)}$, taking traces against $\sigma_q^{(\alpha)}$ and $\sigma_q^{(\alpha)} \otimes \sigma_{q'}^{(\beta)}$ yields~\eqref{eq:bloch-obs} immediately.
+Because each layer $\ell$ enters $\mathbf{r}_q^{(L)}$ through one linear matrix $\mathcal{R}_z(\phi_{q,\ell})\mathcal{R}_y(\psi_{q,\ell})$ whose entries are affine in $(\cos\psi_{q,\ell}, \sin\psi_{q,\ell})$ and $(\cos\phi_{q,\ell}, \sin\phi_{q,\ell})$, each feature appears with trigonometric degree at most $1$, and distinct qubits never couple.
+Certificate~\texttt{cert01} verifies~\eqref{eq:bloch-obs} identically over $\QQ[i]$ against full $2^4$-dimensional statevector evolution across all $12$ single-qubit and $27$ two-qubit observables at $n_q = 4, L = 3$.
+\end{proof}
+
+\section{Odd-Parity Mixer Collapse and Heisenberg \texorpdfstring{$R_{zz}$}{Rzz} Entangler Leakage}
+\label{sec:leakage}
+
+Why did the no-circuit control $M_2 \tanh(M_1 x)$ collapse ($\alpha = 0.0042$--$0.0056$ on two of three seeds; note that the non-trainable min-max rescaling buffers $S, S^{-1}$ in Eq.~(A1) of~\cite{Amoussou2026} are fixed constants, leaving $g_{\mathrm{mix}}$ with zero trainable bias or even branch) on Layer~$1$, while turning off the entanglers \emph{improved} perplexity over trained entangled circuits?
+We prove two sharp algebraic mechanisms acting in opposite directions.
+
+\begin{theorem}[Odd-Parity Collapse of Mixer-Only Controls and Exact Heisenberg $R_{zz}$ Leakage Laws]
+\label{thm:leakage}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Odd-parity orthogonality of the no-circuit control:} For any diagonals $\Lambda_{i,1}, \Lambda_{i,2}$, the mixer-only map $g_{\mathrm{mix}}(x) = M_2 \tanh(M_1 x)$ is strictly odd: $g_{\mathrm{mix}}(-x) = -g_{\mathrm{mix}}(x)$ and $g_{\mathrm{mix}}(0) = 0$.
+  Hence, for any centrally symmetric law $P(x) = P(-x)$ and any target map $f = f_{\mathrm{even}} + f_{\mathrm{odd}}$, where $f_{\mathrm{even}}(x) = \frac{1}{2}(f(x) + f(-x))$ includes all biases and even/quadratic terms,
+  \begin{equation}
+    \EE_{x \sim P}\bigl[\langle g_{\mathrm{mix}}(x), f_{\mathrm{even}}(x) \rangle\bigr] \;=\; 0,
+    \qquad
+    \EE_{x \sim P}\bigl[\|f(x) - g_{\mathrm{mix}}(x)\|_2^2\bigr] \;\ge\; \EE_{x \sim P}\bigl[\|f_{\mathrm{even}}(x)\|_2^2\bigr]
+    \label{eq:odd-collapse}
+  \end{equation}
+  (Lean~\texttt{thm06}--\texttt{thm07}, Certificate~\texttt{cert03}).
+  By contrast, even a single unentangled dense-angle-encoded qubit generates nonzero bias ($I$ terms and $\langle Z \rangle|_{x=0} = 1$) and even cosine modes $\cos(a x)$.
+
+  \item[\textup{(b)}] \emph{Exact single-layer Heisenberg $R_{zz}$ leakage laws:} Let $U_{\mathrm{ent}} = \prod_{j=1}^{n_q - 1} \exp(-i \frac{\gamma_j}{2} Z_j Z_{j+1})$ be the open-chain entangler on $n_q \ge 4$ qubits, and define the unmeasured leakage fraction of any Pauli string $P$ as $\mathcal{L}(P) := \sum_{\mathrm{wt}(Q) \ge 3} c_Q^2$, where $U_{\mathrm{ent}}^\dagger P U_{\mathrm{ent}} = \sum_Q c_Q Q$ ($\sum_Q c_Q^2 = 1$).
+  Every operator in the open-chain local $1$- and $2$-qubit readout pool (i.e., excluding wraparound ring pairs $P_1 Q_{n_q}$) satisfies the exact closed-form leakage law (Lean~\texttt{thm08}--\texttt{thm11}, Certificates~\texttt{cert04}--\texttt{cert05}):
+  \begin{align}
+    \mathcal{L}(Z_q) &= \mathcal{L}(Z_q Z_{q+1}) = \mathcal{L}(X_1) = \mathcal{L}(Y_1) = \mathcal{L}(X_{n_q}) = \mathcal{L}(Y_{n_q}) = 0, \label{eq:leak-zero}\\
+    \mathcal{L}(X_1 Z_2) &= \mathcal{L}(Y_1 Z_2) = \mathcal{L}(Z_{n_q-1} X_{n_q}) = \mathcal{L}(Z_{n_q-1} Y_{n_q}) = 0, \label{eq:leak-bnd-mix}\\
+    \mathcal{L}(X_q) &= \mathcal{L}(Y_q) = \sin^2\gamma_{q-1}\,\sin^2\gamma_q \qquad (2 \le q \le n_q - 1), \label{eq:leak-1q}\\
+    \mathcal{L}(X_q Z_{q+1}) &= \mathcal{L}(Y_q Z_{q+1}) = \sin^2\gamma_{q-1}\,\cos^2\gamma_q \qquad (2 \le q \le n_q - 1), \label{eq:leak-xz}\\
+    \mathcal{L}(Z_q X_{q+1}) &= \mathcal{L}(Z_q Y_{q+1}) = \cos^2\gamma_q\,\sin^2\gamma_{q+1} \qquad (1 \le q \le n_q - 2), \label{eq:leak-zx}\\
+    \mathcal{L}(A_q B_{q+1}) &= 1 - \cos^2\gamma_{q-1}\,\cos^2\gamma_{q+1} \qquad \bigl(A, B \in \{X, Y\},\; 2 \le q \le n_q - 2\bigr), \label{eq:leak-2q}
+  \end{align}
+  with boundary transverse bonds ($q = 1$ or $q = n_q - 1$) obeying $\mathcal{L}(A_1 B_2) = \sin^2\gamma_2$ and $\mathcal{L}(A_{n_q-1} B_{n_q}) = \sin^2\gamma_{n_q-2}$.
+  In particular, at $\gamma_j = \pi/2$, every interior $\{X,Y\}_q$ and $\{X,Y\}_q\{X,Y\}_{q+1}$ suffers $100\%$ single-layer extinction out of the local readout pool (Certificate~\texttt{cert06}).
+
+  \item[\textup{(c)}] \emph{Operator-space census at $n_q = 8$:} On $n_q = 8$ qubits, the $12 n_q = 96$ non-identity ring-pool operators span only $96 / 65{,}535 = 0.1465\%$ of the Pauli space ($21{,}813/21{,}845 = 99.8535\%$ unmeasured; Lean~\texttt{thm12}, Certificate~\texttt{cert07}).
+  Under independent uniform random angles $\gamma_j \sim U[-\pi, \pi]$ ($\EE[\cos^2\gamma_j] = \EE[\sin^2\gamma_j] = 1/2$), the exact expected single-layer leakage summed across all $87$ open-chain non-identity pool operators is $28$ ($28/87 = 32.18\%$ mean loss, reaching $75\%$ on all $20$ interior transverse $2$-qubit operators; Lean~\texttt{thm13}, Certificate~\texttt{cert08}).
+  Across $L = 4$ independent entangler steps, the iterated direct-channel (unmixed transverse) survival factor $(\cos^2\gamma_{q-1}\cos^2\gamma_{q+1})^L$---neglecting single-qubit $Z$-branching and weight-$\ge 3 \to \le 2$ back-scattering (note that without interleaved single-qubit rotations, commuting $R_{zz}$ angles add coherently)---decays to $(1/4)^4 = 1/256 < 0.4\%$ at $\cos^2\gamma = 1/2$, whereas small-angle initialization ($\cos^2\gamma = 99/100$) preserves $(99/100)^8 > 92\%$ (Lean~\texttt{thm20}, Certificate~\texttt{cert09}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\textup{(a)}, since $M_1, M_2$ are linear and $\tanh$ is odd, $g_{\mathrm{mix}}(-x) = -g_{\mathrm{mix}}(x)$.
+Pairing $\pm x$ cancels $\langle g_{\mathrm{mix}}(x), f_{\mathrm{even}}(x)\rangle + \langle g_{\mathrm{mix}}(-x), f_{\mathrm{even}}(-x)\rangle = 0$ (Lean~\texttt{thm06}) and yields
+\[
+  \|f(x) - g_{\mathrm{mix}}(x)\|_2^2 + \|f(-x) - g_{\mathrm{mix}}(-x)\|_2^2
+  = 2\|f_{\mathrm{even}}(x)\|_2^2 + 2\|f_{\mathrm{odd}}(x) - g_{\mathrm{mix}}(x)\|_2^2
+  \ge 2\|f_{\mathrm{even}}(x)\|_2^2
+\]
+(Lean~\texttt{thm07}).
+
+For~\textup{(b)}, all $R_{zz}(\gamma_j)$ commute pairwise, and a gate $R_{zz}(\gamma_j)$ acts nontrivially on $P$ iff $Z_j Z_{j+1}$ anticommutes with $P$.
+For an interior $X_q$ ($2 \le q \le n_q - 1$), only $R_{zz}(\gamma_{q-1})$ and $R_{zz}(\gamma_q)$ anticommute with $X_q$, yielding
+\[
+  U_{\mathrm{ent}}^\dagger X_q U_{\mathrm{ent}}
+  = c_{q-1} c_q X_q - s_{q-1} c_q Z_{q-1} Y_q - c_{q-1} s_q Y_q Z_{q+1} - s_{q-1} s_q Z_{q-1} X_q Z_{q+1},
+\]
+where $c_j = \cos\gamma_j$, $s_j = \sin\gamma_j$.
+The unique weight-$\ge 3$ term is $-s_{q-1} s_q Z_{q-1} X_q Z_{q+1}$, proving~\eqref{eq:leak-1q} (Lean~\texttt{thm08}--\texttt{thm09}).
+For $X_q Z_{q+1}$ ($q \ge 2$), $R_{zz}(\gamma_q)$ maps $X_q Z_{q+1} \mapsto c_q X_q Z_{q+1} - s_q Y_q$; then $R_{zz}(\gamma_{q-1})$ yields $c_{q-1}c_q X_q Z_{q+1} - c_{q-1}s_q Y_q - s_{q-1}c_q Z_{q-1} Y_q Z_{q+1} - s_{q-1}s_q Z_{q-1} X_q$, whose unique weight-$3$ term has squared amplitude $s_{q-1}^2 c_q^2$, proving~\eqref{eq:leak-xz} (Lean~\texttt{thm11}), and symmetrically~\eqref{eq:leak-zx}.
+For interior $A_q B_{q+1}$ ($A, B \in \{X, Y\}$, $2 \le q \le n_q - 2$), $Z_q Z_{q+1}$ \emph{commutes} with $A_q B_{q+1}$ (two anticommutations), while both exterior bonds $Z_{q-1} Z_q$ and $Z_{q+1} Z_{q+2}$ anticommute with it; expanding yields one weight-$2$ term ($c_{q-1} c_{q+1} A_q B_{q+1}$), two weight-$3$ terms ($s_{q-1} c_{q+1}$ and $c_{q-1} s_{q+1}$), and one weight-$4$ term ($s_{q-1} s_{q+1}$), proving~\eqref{eq:leak-2q} (Lean~\texttt{thm10}).
+Certificates~\texttt{cert04}--\texttt{cert05} verify all $12 + 27 = 39$ formulas identically via exact $16 \times 16$ unitary conjugation over $\QQ[i]$.
+Summing expected leakages under $\EE[c_j^2] = \EE[s_j^2] = 1/2$ across the $87$ open-chain non-identity pool operators at $n_q = 8$ gives $12(\frac{1}{4}) + 24(\frac{1}{4}) + 8(\frac{1}{2}) + 20(\frac{3}{4}) = 28$ (Lean~\texttt{thm13}).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_heisenberg_rzz_leakage_and_pauli_census.png}
+  \caption{\textbf{Exact Heisenberg-picture $R_{zz}$ entangler leakage (Theorem~\ref{thm:leakage}).}
+  \textup{(a)} Single-layer Hilbert--Schmidt norm leaked into unmeasured weight-$\ge 3$ Pauli strings as a function of uniform entangler angle $\gamma \in [0, \pi/2]$ across all operator classes.
+  \textup{(b)} Exact uniform-random leakage census across all $87$ open-chain non-identity local pool observables at $n_q = 8$, totaling $28/87 = 32.2\%$ single-layer loss ($75\%$ on interior transverse $2$-qubit operators; Certificate~\texttt{cert08}).}
+  \label{fig:leakage}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_multilayer_attenuation_and_purity_collapse.png}
+  \caption{\textbf{Direct-channel multi-layer attenuation and exact statevector local purity collapse.}
+  \textup{(a)} Iterated direct-channel (unmixed transverse) survival factor $(\cos^4\gamma)^L$ across $L = 1, \dots, 4$ independent entangler steps (neglecting $Z$-branching and back-scattering): random/$\pi/4$ angles decay to $1/256$ ($0.39\%$) at $L = 4$, whereas small-angle initialization retains $> 92\%$ (Certificate~\texttt{cert09}).
+  \textup{(b)} Exact $n_q = 4, L = 2$ statevector simulation over $\QQ[i]$ confirming strict monotonic collapse of single-qubit Bloch purity $\sum_q \|\mathbf{r}_q\|_2^2$ from $4.00$ ($\gamma = 0$) as entangler strength increases (Certificate~\texttt{cert10}).}
+  \label{fig:purity}
+\end{figure}
+
+\section{Token-Mixing Impossibility Barrier and Readout Parameter Dominance}
+\label{sec:barriers}
+
+Every transformer block replaced in~\cite{Amoussou2026} applies causal self-attention across the token sequence $X = (x_1, \dots, x_T) \in \RR^{T \times D}$ followed by a mixture-of-experts feed-forward network.
+By contrast, the multi-head QNN~\eqref{eq:mhqnn} is strictly \emph{position-wise}: $y_t = x_t + \alpha g_\Theta(x_t)$ depends solely on $x_t$ ($\partial y_t / \partial x_s \equiv 0$ for all $s \neq t$).
+
+\begin{theorem}[Position-Wise Token-Mixing Barrier and Classical Readout Dominance]
+\label{thm:barriers}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact conditional-variance token-mixing barrier:} Let $F_t(X) \in \RR^D$ be the target output at sequence position $t$ of any transformer block (or contiguous $N$-block span) evaluated on a random token sequence $X = (x_1, \dots, x_T)$.
+  For \emph{every} measurable position-wise surrogate $g : \RR^D \to \RR^D$ (quantum or classical, arbitrarily expressive),
+  \begin{align}
+    \EE\bigl[\|F_t(X) - g(x_t)\|_2^2\bigr]
+    &= \EE\bigl[\|F_t(X) - \EE[F_t(X) \mid x_t]\|_2^2\bigr] + \EE\bigl[\|\EE[F_t(X) \mid x_t] - g(x_t)\|_2^2\bigr] \nonumber\\
+    &\ge \EE\bigl[\Var(F_t(X) \mid x_t)\bigr],
+    \label{eq:token-barrier}
+  \end{align}
+  with strict positivity whenever $F_t(X)$ depends nontrivially on any earlier token $x_s$ ($s < t$) (Lean~\texttt{thm14}--\texttt{thm15}, Certificate~\texttt{cert11}).
+
+  \item[\textup{(b)}] \emph{Universal readout parameter dominance:} In the multi-head QNN architecture with $d_h = 2 n_q L$, $D = k d_h$, and $m = d_h$, the classical block-diagonal readout $W^{(j)}$ carries $P_{\mathrm{read}} = k d_h^2$ trainable parameters while all remaining components (mixers $M_1, M_2$, affine encodings, $R_x$, $R_{zz}$, and $\alpha$) carry $P_{\mathrm{non}} = 4 D + (6 n_q - 1) L k + 1$.
+  For every $n_q, L, k \ge 1$ with $d_h \ge 14$,
+  \begin{equation}
+    P_{\mathrm{read}} \;\ge\; 2\, P_{\mathrm{non}}
+    \qquad \Longrightarrow \qquad
+    \frac{P_{\mathrm{read}}}{P_{\mathrm{read}} + P_{\mathrm{non}}} \;\ge\; \frac{2}{3}
+    \label{eq:readout-dom}
+  \end{equation}
+  (Lean~\texttt{thm16}, Certificate~\texttt{cert12}).
+  At Qwen3-30B's instantiation ($n_q = 8, L = 4, k = 32, d_h = 64$), $P_{\mathrm{read}} = 131{,}072$ out of $145{,}281$ ($90.22\%$; Lean~\texttt{thm05}), while the two Sylvester--Hadamard mixers compress dense $2048 \times 2048$ projections by an exact factor of $1{,}024\times$ ($8{,}192$ vs.\ $8{,}388{,}608$; Lean~\texttt{thm17}, Certificate~\texttt{cert13}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~\textup{(a)} is the conditional-expectation Pythagorean theorem: writing $F_t - g(x_t) = (F_t - \mu(x_t)) + (\mu(x_t) - g(x_t))$ with $\mu(x_t) := \EE[F_t(X) \mid x_t]$, the cross term vanishes by the tower property $\EE[\langle F_t - \mu(x_t), \mu(x_t) - g(x_t)\rangle] = \EE[\langle \EE[F_t - \mu(x_t) \mid x_t], \mu(x_t) - g(x_t)\rangle] = 0$ (formalized algebraically over equiprobable context pairs in Lean~\texttt{thm14}--\texttt{thm15}, and verified on an exact causal attention map with attention weight $w$ yielding floor $w^2$ in Certificate~\texttt{cert11}).
+For~\textup{(b)}, since $L k \ge 1$, $(n_q - 1) L k + 1 \le n_q L k$, so $P_{\mathrm{non}} = 8 n_q L k + 4 n_q L k + n_q L k + (n_q - 1) L k + 1 \le 14 n_q L k$; multiplying by $2$ gives $2 P_{\mathrm{non}} \le 14 (2 n_q L) k = 14 d_h k \le d_h^2 k = P_{\mathrm{read}}$ whenever $d_h \ge 14$ (Lean~\texttt{thm16}).
+\end{proof}
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.8pt}
+  \caption{Unified algebraic resolution of the empirical anomalies in Amoussou et al.~\cite{Amoussou2026} (Certificates~\texttt{cert01}--\texttt{cert15}).}
+  \label{tab:resolution}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Empirical observation in~\cite{Amoussou2026} & Exact algebraic mechanism & Certified witness \\
+    \midrule
+    No-circuit control collapses ($\alpha\!\to\!0.004$) & Odd-parity orthogonality (Thm~\ref{thm:leakage}(a)) & $\langle g_{\mathrm{mix}}, f_{\mathrm{even}}\rangle = 0$ (\texttt{cert03}) \\
+    Entangler-off ($\gamma=0$) beats full QNN & Zero leakage + $\mathrm{SO}(3)$ surrogate (Thm~\ref{thm:bloch}) & $0\%$ loss vs.\ $32.2\%$--$75\%$ (\texttt{cert08}) \\
+    Small-angle frozen beats full QNN & Small $\gamma \Rightarrow >92\%$ survival + readout & $131{,}072/145{,}281$ (\texttt{cert02},\texttt{09}) \\
+    LAMBADA / scattered degradation & Position-wise $\Var(F_t \mid x_t)$ floor (Thm~\ref{thm:barriers}(a)) & Irreducible MSE $= w^2$ (\texttt{cert11}) \\
+    IBM Heron ($156$ q) execution & $14/14/4$ packing, $3$ submits/tok, $0$ swaps & $392$ $R_{zz}$/group (\texttt{cert15}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_readout_dominance_and_token_mixing_barrier.png}
+  \caption{\textbf{Readout dominance and position-wise token-mixing barrier (Theorem~\ref{thm:barriers}).}
+  \textup{(a)} Classical readout share $P_{\mathrm{read}} / P_{\mathrm{tot}}$ vs.\ head width $d_h = 2 n_q L$, crossing $2/3$ at $d_h = 14$ and reaching $90.22\%$ in Qwen3-30B (Certificate~\texttt{cert12}).
+  \textup{(b)} Irreducible position-wise MSE floor $\Var(F_t \mid x_t) = w^2$ for causal attention weight $w$ (Certificate~\texttt{cert11}).}
+  \label{fig:barriers}
+\end{figure}
+
+\begin{remark}[Design Prescriptions for Future Hybrid Quantum--Classical Transformers]
+Theorems~\ref{thm:bloch}--\ref{thm:barriers} immediately prescribe three architectural fixes for any successor to~\cite{Amoussou2026}:
+(1) retain self-attention and replace only the position-wise MoE feed-forward sublayer ($97\%$ of block parameters, zero token-mixing barrier);
+(2) include an explicit bias/even branch in any classical mixer baseline so ablations separate parity effects from circuit expressivity; and
+(3) either match higher-weight Pauli readouts to the lightcone of $U_{\mathrm{ent}}$, or benchmark directly against the $O(n_q L)$ classical Bloch surrogate of Theorem~\ref{thm:bloch}, which eliminates $2^{n_q}$ statevector simulation while matching the entangler-off control identically.
+\end{remark}
+
+\section{Formal Verification Architecture and Scope}
+\label{sec:verification}
+
+\begin{itemize}
+  \item \textbf{Layer 1 --- Lean~4.36.0 Kernel} (\nolinkurl{lean/MultiHeadQnnTheory.lean}):
+  Twenty constructive theorems compiled with \texttt{-DwarningAsError=true}, zero external imports, zero \texttt{sorry}, zero \texttt{grind}, zero \texttt{Classical.choice}, and zero custom axioms (audited via \texttt{\#print axioms}).
+  Layer~1 formalizes Pythagorean rational $\mathrm{SO}(3)$ norm conservation (\texttt{thm01}--\texttt{thm03}), $n_q = 8$ state compression and Table~I parameter accounting (\texttt{thm04}--\texttt{thm05}), odd-even orthogonality and Pythagorean MSE floors (\texttt{thm06}--\texttt{thm07}), exact Hilbert--Schmidt conservation and weight-$\ge 3$ leakage identities for interior $1$-qubit, mixed $2$-qubit, and transverse $2$-qubit observables (\texttt{thm08}--\texttt{thm11}), $n_q = 8$ unmeasured Pauli-space and uniform-random leakage arithmetic (\texttt{thm12}--\texttt{thm13}), the two-context token-mixing Pythagorean barrier (\texttt{thm14}--\texttt{thm15}), universal readout dominance for all $d_h \ge 14$ (\texttt{thm16}), Hadamard mixer compression, Qwen3-30B block-fusion compression, IBM Heron packing, and $L = 4$ multi-layer survival gaps (\texttt{thm17}--\texttt{thm20}).
+  The continuous $\mathrm{SU}(2) \to \mathrm{SO}(3)$ double-cover homomorphism, general-$n_q$ Pauli commutator algebra, and tower-property proof of~\eqref{eq:token-barrier} are proved in full in Sections~\ref{sec:bloch}--\ref{sec:barriers} and independently verified on finite multi-qubit registers in Layer~2.
+
+  \item \textbf{Layer 2 --- Zero-Float $\QQ[i]$ Verifier} (\texttt{verification/verify\_multihead\_qnn.py}):
+  An AST-audited pure standard-library verifier using strictly \texttt{int} and \texttt{Fraction} over $\QQ[i]$ (zero floats, zero numeric \texttt{/}, zero \texttt{**}, zero \texttt{limit\_denominator}), emitting $16$ SHA-256 certificates in \texttt{certificates/MANIFEST.json} and validated by $56$ adversarial \texttt{pytest} checks in \texttt{tests/test\_adversarial.py}.
+  Layer~2 runs full $2^4$-dimensional statevector simulation over $\QQ[i]$ to verify exact identity with the $O(n_q L)$ Bloch surrogate across $39$ observables (\texttt{cert01}), performs exact $16 \times 16$ unitary Heisenberg conjugation for all $12$ single-qubit and $27$ nearest-neighbor two-qubit Paulis (\texttt{cert04}--\texttt{cert05}), certifies $> 99.999\%$ near-$\pi/2$ extinction (\texttt{cert06}) and multi-layer Bloch purity collapse (\texttt{cert10}), and checks all Qwen3-30B/IBM Heron tables (\texttt{cert02}, \texttt{cert07}--\texttt{cert15}).
+\end{itemize}
+
+\begin{thebibliography}{10}
+
+\bibitem{Amoussou2026}
+M.~Amoussou, B.~Aizpurua, S.~Singh, R.~Or\'us, and H.-A.~Jacobsen,
+\emph{Multi-head quantum neural networks: Replacing transformer blocks with NISQ modules inside a 30-billion-parameter LLM},
+preprint arXiv:2611.15250v1, November 2026.
+
+\bibitem{Cerezo2022}
+M.~Cerezo, G.~Verdon, H.-Y.~Huang, L.~Cincio, and P.~J.~Coles,
+\emph{Challenges and opportunities in quantum machine learning},
+Nature Comput.\ Sci.\ \textbf{2} (2022), 567--576.
+
+\bibitem{Cerezo2025}
+M.~Cerezo, M.~Larocca, D.~Garc\'ia-Mart\'in, N.~L.~Diaz, P.~Braccia, E.~Fontana, M.~S.~Rudolph, P.~Bermejo, A.~Ijaz, S.~Thanasilp, E.~R.~Anschuetz, and Z.~Holmes,
+\emph{Does provable absence of barren plateaus imply classical simulability?},
+Nature Commun.\ \textbf{16} (2025), 7907.
+
+\bibitem{LaRose2020}
+R.~LaRose and B.~Coyle,
+\emph{Robust data encodings for quantum classifiers},
+Phys.\ Rev.\ A \textbf{102} (2020), 032420.
+
+\bibitem{Larocca2025}
+M.~Larocca, S.~Thanasilp, S.~Wang, K.~Sharma, J.~Biamonte, P.~J.~Coles, L.~Cincio, J.~R.~McClean, Z.~Holmes, and M.~Cerezo,
+\emph{Barren plateaus in variational quantum computing},
+Nature Rev.\ Phys.\ \textbf{7} (2025), 174--189.
+
+\bibitem{Schuld2021}
+M.~Schuld, R.~Sweke, and J.~J.~Meyer,
+\emph{Effect of data encoding on the expressive power of variational quantum-machine-learning models},
+Phys.\ Rev.\ A \textbf{103} (2021), 032430.
+
+\bibitem{Shende2006}
+V.~V.~Shende, S.~S.~Bullock, and I.~L.~Markov,
+\emph{Synthesis of quantum-logic circuits},
+IEEE Trans.\ Comput.-Aided Design Integr.\ Circuits Syst.\ \textbf{25} (2006), 1000--1010.
+
+\bibitem{Vaswani2017}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez, \L.~Kaiser, and I.~Polosukhin,
+\emph{Attention is all you need},
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, Vol.~30, 2017.
+
+\end{thebibliography}
+
+\end{document}

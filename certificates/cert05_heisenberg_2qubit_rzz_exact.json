@@ -1,0 +1,168 @@
+{
+  "all_27_bonds_verified": true,
+  "n_q": 4,
+  "observables": [
+    {
+      "bond": 0,
+      "max_output_weight": 3,
+      "pauli": "XXII",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 3,
+      "pauli": "XYII",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 2,
+      "pauli": "XZII",
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 3,
+      "pauli": "YXII",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 3,
+      "pauli": "YYII",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 2,
+      "pauli": "YZII",
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 3,
+      "pauli": "ZXII",
+      "weight_ge3_leakage": "28224/390625"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 3,
+      "pauli": "ZYII",
+      "weight_ge3_leakage": "28224/390625"
+    },
+    {
+      "bond": 0,
+      "max_output_weight": 2,
+      "pauli": "ZZII",
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 4,
+      "pauli": "IXXI",
+      "weight_ge3_leakage": "17156736/17850625"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 4,
+      "pauli": "IXYI",
+      "weight_ge3_leakage": "17156736/17850625"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 3,
+      "pauli": "IXZI",
+      "weight_ge3_leakage": "28224/390625"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 4,
+      "pauli": "IYXI",
+      "weight_ge3_leakage": "17156736/17850625"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 4,
+      "pauli": "IYYI",
+      "weight_ge3_leakage": "17156736/17850625"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 3,
+      "pauli": "IYZI",
+      "weight_ge3_leakage": "28224/390625"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 3,
+      "pauli": "IZXI",
+      "weight_ge3_leakage": "28224/714025"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 3,
+      "pauli": "IZYI",
+      "weight_ge3_leakage": "28224/714025"
+    },
+    {
+      "bond": 1,
+      "max_output_weight": 2,
+      "pauli": "IZZI",
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 3,
+      "pauli": "IIXX",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 3,
+      "pauli": "IIXY",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 3,
+      "pauli": "IIXZ",
+      "weight_ge3_leakage": "8156736/17850625"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 3,
+      "pauli": "IIYX",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 3,
+      "pauli": "IIYY",
+      "weight_ge3_leakage": "576/625"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 3,
+      "pauli": "IIYZ",
+      "weight_ge3_leakage": "8156736/17850625"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 2,
+      "pauli": "IIZX",
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 2,
+      "pauli": "IIZY",
+      "weight_ge3_leakage": "0"
+    },
+    {
+      "bond": 2,
+      "max_output_weight": 2,
+      "pauli": "IIZZ",
+      "weight_ge3_leakage": "0"
+    }
+  ]
+}

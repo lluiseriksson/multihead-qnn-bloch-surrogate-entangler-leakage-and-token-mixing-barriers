@@ -1,0 +1,6 @@
+{
+  "D_2048_constrained_2mixers": 8192,
+  "D_2048_dense_2mixers": 8388608,
+  "H8_orthogonal_verified": true,
+  "exact_mixer_compression_factor": 1024
+}

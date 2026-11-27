@@ -1,0 +1,9 @@
+{
+  "cos_gamma": "41/841",
+  "interior_XX_exceeds_99_999pct": true,
+  "interior_XX_leakage": "500243587200/500246412961",
+  "interior_X_exceeds_99_5pct": true,
+  "interior_X_leakage": "497871360000/500246412961",
+  "sin_gamma": "840/841",
+  "u_half": "2/5"
+}

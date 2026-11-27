@@ -1,0 +1,8 @@
+{
+  "dimension": 4,
+  "exact_inner_product_g_with_f_even": "0",
+  "irreducible_even_floor": "295/4",
+  "mse_ge_even_floor": true,
+  "symmetric_pairs_tested": 2,
+  "total_sq_error": "560210241082890754395222697/5068022909442880957520000"
+}
